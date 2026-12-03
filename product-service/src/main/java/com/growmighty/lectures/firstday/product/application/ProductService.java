@@ -1,11 +1,11 @@
 package com.growmighty.lectures.firstday.product.application;
 
-import com.growmighty.lectures.firstday.common.exception.EntityNotFoundException;
 import com.growmighty.lectures.firstday.product.application.dto.ProductInfo;
 import com.growmighty.lectures.firstday.product.application.dto.RegisterProductCommand;
-import com.growmighty.lectures.firstday.product.domain.event.ProductChangedEvent;
 import com.growmighty.lectures.firstday.product.domain.Product;
 import com.growmighty.lectures.firstday.product.domain.ProductRepository;
+import com.growmighty.lectures.firstday.product.domain.event.ProductChangedEvent;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -56,5 +56,9 @@ public class ProductService {
     private Product getProductEntity(Long productId) {
         return productRepository.findById(productId)
             .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 상품입니다. productId=" + productId));
+    }
+
+    public void deleteByName(String name) {
+        this.productRepository.deleteByName(name);
     }
 }

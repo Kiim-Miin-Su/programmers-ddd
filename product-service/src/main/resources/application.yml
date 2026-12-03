@@ -1,5 +1,22 @@
 # 로컬에는 "금고 열쇠"만 남긴다 — 나머지 설정은 config-server 가 배달한다.
 spring:
+  ai:
+    model:
+      chat: openai       # LM Studio의 OpenAI 호환 API 사용
+      embedding: openai  # 실제 요청은 아래 로컬 주소로 전송
+    openai:
+      base-url: http://127.0.0.1:1234/v1
+      api-key: lm-studio  # LM Studio 서버 인증이 꺼져 있을 때의 더미 값
+      max-retries: 0     # 최초 1회만 시도
+      chat:
+        model: exaone-3.5-2.4b-instruct-mlx
+        temperature: 0.0
+      embedding:
+        model: text-embedding-bge-m3
+    vectorstore:
+      elasticsearch:
+        dimensions: 1024
+
   application:
     name: product-service          # config-server 에서 내 설정 파일(product-service.yml)을 찾는 열쇠
   config:

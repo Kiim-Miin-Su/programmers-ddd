@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+// application/ProductSearchService.java — 이제 위임뿐, ES의 'E'도 모릅니다
 @Service
 @RequiredArgsConstructor
 public class ProductSearchService {

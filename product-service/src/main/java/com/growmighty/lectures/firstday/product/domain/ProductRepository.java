@@ -9,4 +9,6 @@ public interface ProductRepository {
     Optional<Product> findById(Long id);
 
     List<Product> findAll();      // ★ 추가 — 재색인용
+
+    void deleteByName(String name);
 }
