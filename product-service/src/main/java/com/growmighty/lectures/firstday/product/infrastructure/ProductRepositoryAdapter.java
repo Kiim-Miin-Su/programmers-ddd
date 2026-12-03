@@ -27,4 +27,9 @@ public class ProductRepositoryAdapter implements ProductRepository {
     public List<Product> findAll() {
         return jpaRepository.findAll();
     }
+
+    @Override
+    public void deleteByName(String name) {
+        jpaRepository.deleteByName(name);
+    }
 }
