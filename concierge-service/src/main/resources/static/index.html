@@ -1,0 +1,19 @@
+<!-- concierge-service/src/main/resources/static/index.html -->
+<!doctype html>
+<meta charset="utf-8">
+<title>쇼핑 컨시어지</title>
+<input id="q" size="50" value="결혼식 하객으로 입을 원피스 추천해줘">
+<button onclick="ask()">질문</button>
+<p id="answer" style="white-space: pre-wrap"></p>
+<p id="state"></p>
+<script>
+    function ask() {
+        const answer = document.getElementById('answer');
+        const state = document.getElementById('state');
+        answer.textContent = ''; state.textContent = '생성 중…';
+        const es = new EventSource('/concierge/stream?question=' + encodeURIComponent(q.value));
+        es.addEventListener('token', e => answer.textContent += e.data);      // 토큰이 올 때마다 이어 붙이기
+        es.addEventListener('done', () => { state.textContent = '완료'; es.close(); });
+        es.onerror = () => { state.textContent = '중간에 끊겼습니다'; es.close(); };   // done 없이 끝난 경우
+    }
+</script>

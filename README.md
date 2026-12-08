@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 브랜치 | `lectures/ai/step3` (구현 전 · 출발 코드) |
+| 브랜치 | `lectures/ai/step3` (출발 코드에 Concierge API·SSE 구현 추가) |
 | 강의일 | Day 14 · 12/08 (화) 14:00~19:00 |
 | 이동 | 이전: `lectures/ai/step2-done` (하이브리드 검색 완성) · 다음: `lectures/ai/step3-done` |
 
@@ -14,7 +14,7 @@
 
 ## 이 브랜치는?
 
-하이브리드 검색까지 완성된 상태입니다(`lectures/ai/step2-done` 과 같은 코드). 오늘은 그 위에 **질문에 답하는 컨시어지**를 올립니다.
+하이브리드 검색을 바탕으로 **질문에 답하는 컨시어지**를 구현했습니다. 상품 검색 결과를 프롬프트에 넣고, Ollama의 답변을 JSON 또는 SSE로 반환합니다.
 
 > 동기 LLM 호출은 수십 초가 걸려 Gateway 타임아웃(504)에 걸리고 스레드를 붙잡습니다. 그래서 새 서비스는 **WebFlux + SSE** 로 만듭니다.
 
@@ -29,7 +29,7 @@
 | 18:10~18:45 | Step 3 — 같은 질문 3개를 "검색 없이 LLM" vs "RAG" 로 비교해 환각 표 작성 |
 | 18:45~19:00 | Step 4 — 팀별 공유 + 정리 + 과제 안내 |
 
-### 오늘 새로 만드는 파일 (기존 서비스는 바뀌지 않습니다)
+### Concierge 구현 파일
 
 ```
 settings.gradle                                   [수정] include 'concierge-service'
@@ -40,8 +40,36 @@ concierge/client/CandidateProduct.java            [신규] 근거로 쓸 필드 
 concierge/client/ProductSearchClient.java         [신규] R — WebClient 로 하이브리드 검색 호출
 concierge/application/ConciergeAnswer.java        [신규] 응답 record
 concierge/application/ConciergeService.java       [신규] A·G — 시스템 프롬프트, userPrompt(), ask(), stream()
-concierge/presentation/ConciergeController.java   [신규] POST /concierge/ask, GET /concierge/stream
+concierge/presentation/ConciergeController.java   [신규] ask, stream, health API
+concierge-service/src/main/resources/static/index.html [신규] SSE 답변 화면
 ```
+
+## 구현된 API와 화면
+
+Concierge는 `8087` 포트에서 실행하며, 상품 검색은 `http://localhost:8081`, AI 호출은 `http://localhost:11434`를 사용합니다. 검색 상위 5개 상품을 `exaone3.5:2.4b` 모델에 전달합니다.
+
+| 요청 | 동작 |
+| --- | --- |
+| `POST /concierge/ask` | JSON 본문 `{"question":"질문"}`을 받아 완성된 `{"question":"질문","answer":"답변"}` 반환 |
+| `GET /concierge/stream?question=질문` | `text/event-stream`으로 답변 조각을 `token` 이벤트로 전송하고 정상 완료 시 `done` 이벤트 전송 |
+| `GET /concierge/health` | `200 OK`, 본문 `OK` 반환. 상품 서비스·AI 연결 상태까지 검사하지는 않음 |
+| `GET /` | `EventSource`로 스트리밍 답변을 표시하는 질문 화면 |
+
+`ask`의 동기 AI 호출은 `boundedElastic`에서 실행합니다. `stream`도 상품 검색이 완료된 뒤 AI 생성을 시작하므로 첫 이벤트까지 검색·모델 응답 시간이 걸릴 수 있습니다. 검색 또는 AI 호출 실패에 대한 별도 복구 처리는 없습니다.
+
+```bash
+./gradlew :concierge-service:bootRun
+
+# 별도 터미널에서 실행. JSON의 키도 큰따옴표로 감쌉니다.
+curl -i 'http://localhost:8087/concierge/ask' \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"결혼식 하객으로 입을 원피스 추천해줘"}'
+
+curl -N -G 'http://localhost:8087/concierge/stream' \
+  --data-urlencode 'question=결혼식 하객으로 입을 원피스 추천해줘'
+```
+
+Gateway(`8000`)를 경유하려면 별도 설정 저장소의 라우트에 `Path=/concierge/**`, `uri: http://localhost:8087`을 등록해야 합니다. Concierge 모듈 추가만으로 Gateway 라우트가 등록되지는 않습니다.
 
 ## 사전 준비
 
