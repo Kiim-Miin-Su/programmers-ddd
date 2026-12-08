@@ -75,6 +75,8 @@ Gateway(`8000`)를 경유하려면 별도 설정 저장소의 라우트에 `Path
 
 Config Server는 `file://${user.home}/msa-config-repo`의 `main` 브랜치를 설정 원본으로 사용합니다. 실행 전에 `~/msa-config-repo`에 별도 Git 설정 저장소가 있어야 합니다. 해당 저장소의 서비스 설정과 Gateway 라우트는 이 저장소에 포함되지 않습니다.
 
+Product Service의 로컬 AI 설정은 Ollama(`http://localhost:11434`)의 채팅 모델 `exaone3.5:2.4b`와 임베딩 모델 `bge-m3`를 사용합니다. LM Studio의 `1234` 포트와 OpenAI 호환 모델을 지정하던 설정은 제거했습니다. Config Server에서 가져오는 설정도 함께 확인하세요.
+
 ```bash
 ollama list                                   # exaone3.5:2.4b, bge-m3
 cd infrastructure && docker compose up -d     # ES (검색 수업 때 그대로 — 인덱스를 지우지 않았다면 start 만)
